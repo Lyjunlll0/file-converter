@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文件格式转换工具</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #242838;
+    --border: #2d3348;
+    --text: #e4e7f1;
+    --text2: #8b92a8;
+    --text3: #5a6178;
+    --accent: #6c7bf0;
+    --accent2: #4f5bd5;
+    --green: #34d399;
+    --red: #f87171;
+    --orange: #fbbf24;
+    --blue: #60a5fa;
+    --radius: 10px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .container { max-width: 800px; margin: 0 auto; }
+
+  /* 顶部标题栏 */
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .header h1 { font-size: 18px; font-weight: 600; }
+  .header .version { font-size: 12px; color: var(--text2); }
+
+  /* 配置区域 */
+  .config-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .config-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .config-row:last-child { margin-bottom: 0; }
+  .config-row label {
+    min-width: 70px;
+    font-size: 13px;
+    color: var(--text2);
+    font-weight: 500;
+  }
+  .config-row select, .config-row input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .config-row select:focus, .config-row input:focus {
+    border-color: var(--accent);
+  }
+  .config-row select:disabled, .config-row input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* 引擎状态标签 */
+  .engine-badge {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .engine-badge.ok { background: rgba(52,211,153,0.15); color: var(--green); }
+  .engine-badge.fail { background: rgba(248,113,113,0.15); color: var(--red); }
+
+  /* 浏览按钮 */
+  .btn-browse {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 16px;
+    color: var(--text2);
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-browse:hover { border-color: var(--accent); color: var(--text); }
+  .btn-browse:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* 文件类型标签 */
+  .file-types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .file-type-tag {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 11px;
+    color: var(--text2);
+    font-family: 'Consolas', 'Monaco', monospace;
+  }
+
+  /* 操作按钮 */
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 8px;
+    padding: 10px 28px;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .btn-stop {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 20px;
+    color: var(--red);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-stop:hover { border-color: var(--red); }
+  .btn-stop:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* 状态面板 */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .status-indicator {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 500;
+  }
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--text2);
+  }
+  .status-dot.running { background: var(--green); animation: pulse 2s infinite; }
+  .status-dot.stopped { background: var(--red); }
+  .status-dot.loading { background: var(--orange); animation: pulse 1s infinite; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* 统计面板 — 只保留成功和失败 */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .stat-value.green { color: var(--green); }
+  .stat-value.red { color: var(--red); }
+  .stat-label { font-size: 12px; color: var(--text2); }
+
+  /* 处理状态提示 */
+  .processing-tip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 20px;
+    margin-bottom: 16px;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .processing-tip.active { display: flex; }
+  .processing-tip .spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  .processing-tip-text {
+    color: var(--text2);
+  }
+  .processing-tip-text .filename {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* 文件列表 */
+  .file-list {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .file-list-header {
+    padding: 14px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .file-list-empty {
+    padding: 30px;
+    text-align: center;
+    color: var(--text2);
+    font-size: 13px;
+  }
+  .file-item {
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    transition: background 0.15s;
+  }
+  .file-item:last-child { border-bottom: none; }
+  .file-item:hover { background: var(--surface2); }
+
+  .file-item-main {
+    display: flex;
+    align-items: center;
+  }
+
+  .file-icon {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+  .file-icon.success { background: rgba(52,211,153,0.15); color: var(--green); }
+  .file-icon.fail { background: rgba(248,113,113,0.15); color: var(--red); }
+
+  .file-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .file-status {
+    font-size: 12px;
+    font-weight: 500;
+    margin-left: 12px;
+  }
+  .file-status.success { color: var(--green); }
+  .file-status.fail { color: var(--red); }
+  .file-time {
+    font-size: 11px;
+    color: var(--text2);
+    margin-left: 12px;
+    white-space: nowrap;
+  }
+  .file-expand-btn {
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 11px;
+    margin-left: 8px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    transition: color 0.2s;
+  }
+  .file-expand-btn:hover { color: var(--text2); }
+
+  /* 详情区域 */
+  .file-detail {
+    display: none;
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: var(--bg);
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 1.8;
+  }
+  .file-detail.visible { display: block; }
+  .file-detail-row {
+    display: flex;
+    gap: 8px;
+  }
+  .file-detail-label {
+    color: var(--text3);
+    min-width: 65px;
+    flex-shrink: 0;
+  }
+  .file-detail-value {
+    color: var(--text2);
+    word-break: break-all;
+  }
+  .file-detail-value.path { color: var(--blue); }
+  .file-detail-value.error { color: var(--red); }
+
+  /* 滚动条美化 */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text2); }
+
+  /* 响应式 */
+  @media (max-width: 600px) {
+    body { padding: 12px; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .config-row { flex-wrap: wrap; }
+    .config-row label { min-width: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- 标题栏 -->
+  <div class="header">
+    <div class="header-icon">📄</div>
+    <div>
+      <h1>文件格式转换工具</h1>
+      <div class="version">自动监听 · 实时转换 · Markdown 输出</div>
+    </div>
+  </div>
+
+  <!-- 配置卡片 -->
+  <div class="config-card">
+    <div class="config-row">
+      <label>转换引擎</label>
+      <select id="engineSelect" onchange="onEngineChanged()">
+        <option value="">-- 请选择 --</option>
+      </select>
+      <span id="engineBadge" class="engine-badge" style="display:none"></span>
+    </div>
+
+    <div class="config-row">
+      <label>监听目录</label>
+      <input type="text" id="watchDir" placeholder="选择要监听的文件夹路径">
+      <button class="btn-browse" id="browseBtn" onclick="browseFolder()">浏览</button>
+    </div>
+
+    <div class="config-row">
+      <label>支持类型</label>
+      <div id="fileTypes" class="file-types">
+        <span style="color: var(--text2); font-size: 12px;">请先选择引擎</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-primary" id="startBtn" onclick="startService()" disabled>
+        ▶ 启动
+      </button>
+      <button class="btn-stop" id="stopBtn" onclick="stopService()" disabled>
+        ■ 停止
+      </button>
+    </div>
+
+    <div class="status-bar">
+      <div class="status-indicator">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusText">就绪</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 统计面板 — 仅成功/失败 -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-value green" id="statOk">0</div>
+      <div class="stat-label">转换成功</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value red" id="statFail">0</div>
+      <div class="stat-label">转换失败</div>
+    </div>
+  </div>
+
+  <!-- 处理状态提示 -->
+  <div class="processing-tip" id="processingTip">
+    <span class="spinner"></span>
+    <span class="processing-tip-text">正在处理 <span class="filename" id="processingFilename"></span></span>
+  </div>
+
+  <!-- 文件列表 -->
+  <div class="file-list">
+    <div class="file-list-header">
+      <span>最近转换</span>
+      <span id="fileCount" style="font-size: 12px; color: var(--text2);">暂无记录</span>
+    </div>
+    <div id="fileListBody">
+      <div class="file-list-empty">启动后，转换结果将在这里实时显示</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ─── 状态 ───
+  let engines = [];
+  let eventSource = null;
+  let isRunning = false;
+
+  // ─── 初始化 ───
+  async function init() {
+    await loadEngines();
+    await loadConfig();
+    await loadStatus();
+    connectSSE();
+  }
+
+  async function loadEngines() {
+    const res = await fetch('/api/engines');
+    engines = await res.json();
+    const sel = document.getElementById('engineSelect');
+    sel.innerHTML = '<option value="">-- 请选择 --</option>';
+    engines.forEach(e => {
+      const opt = document.createElement('option');
+      opt.value = e.name;
+      opt.textContent = e.name + (e.available ? '' : ' (未安装)');
+      sel.appendChild(opt);
+    });
+  }
+
+  async function loadConfig() {
+    try {
+      const res = await fetch('/api/config');
+      const cfg = await res.json();
+      if (cfg.engine) document.getElementById('engineSelect').value = cfg.engine;
+      if (cfg.watch_dir) document.getElementById('watchDir').value = cfg.watch_dir;
+      onEngineChanged();
+    } catch(e) {}
+  }
+
+  async function loadStatus() {
+    try {
+      const res = await fetch('/api/status');
+      const st = await res.json();
+      updateUI(st);
+    } catch(e) {}
+  }
+
+  // ─── SSE 连接 ───
+  function connectSSE() {
+    if (eventSource) eventSource.close();
+    eventSource = new EventSource('/api/events');
+    eventSource.onmessage = function(e) {
+      const data = JSON.parse(e.data);
+      handleEvent(data);
+    };
+    eventSource.onerror = function() {
+      setTimeout(connectSSE, 3000);
+    };
+  }
+
+  function handleEvent(data) {
+    switch(data.type) {
+      case 'status':
+        updateStatusText(data.text);
+        break;
+      case 'progress':
+        break;
+      case 'progress_hide':
+        hideProcessing();
+        break;
+      case 'reset':
+        resetUI();
+        break;
+      case 'file_start':
+        showProcessing(data.filename);
+        break;
+      case 'file_done':
+        hideProcessing();
+        addFileEntry(data);
+        updateStats();
+        break;
+      case 'log':
+        break;
+    }
+  }
+
+  // ─── UI 重置 ───
+  function resetUI() {
+    document.getElementById('statOk').textContent = '0';
+    document.getElementById('statFail').textContent = '0';
+    document.getElementById('fileListBody').innerHTML = '';
+    document.getElementById('fileCount').textContent = '暂无记录';
+    hideProcessing();
+  }
+
+  // ─── UI 更新 ───
+  function updateUI(st) {
+    isRunning = st.running;
+    updateStatusText(st.status_text);
+    document.getElementById('statOk').textContent = st.converted_ok;
+    document.getElementById('statFail').textContent = st.converted_fail;
+
+    // 恢复文件列表
+    if (st.recent_files && st.recent_files.length > 0) {
+      document.getElementById('fileListBody').innerHTML = '';
+      st.recent_files.forEach(f => addFileEntryDirect(f));
+      document.getElementById('fileCount').textContent = st.recent_files.length + ' 条记录';
+    }
+
+    updateButtons(st.running);
+  }
+
+  function updateStatusText(text) {
+    document.getElementById('statusText').textContent = text;
+    const dot = document.getElementById('statusDot');
+    dot.className = 'status-dot';
+    if (text.includes('运行') || text.includes('就绪')) dot.classList.add('running');
+    else if (text.includes('停止') || text.includes('失败')) dot.classList.add('stopped');
+    else dot.classList.add('loading');
+  }
+
+  function showProcessing(filename) {
+    document.getElementById('processingFilename').textContent = filename;
+    document.getElementById('processingTip').classList.add('active');
+  }
+
+  function hideProcessing() {
+    document.getElementById('processingTip').classList.remove('active');
+  }
+
+  function addFileEntry(data) {
+    const body = document.getElementById('fileListBody');
+    const empty = body.querySelector('.file-list-empty');
+    if (empty) empty.remove();
+
+    addFileEntryDirect(data);
+
+    const count = body.querySelectorAll('.file-item').length;
+    document.getElementById('fileCount').textContent = count + ' 条记录';
+
+    // 限制最多 20 条
+    const items = body.querySelectorAll('.file-item');
+    if (items.length > 20) items[items.length - 1].remove();
+  }
+
+  function addFileEntryDirect(f) {
+    const body = document.getElementById('fileListBody');
+    const div = document.createElement('div');
+    div.className = 'file-item';
+
+    const isSuccess = f.status === 'success';
+    const icon = isSuccess ? '✓' : '✗';
+    const statusText = isSuccess ? '成功' : '失败';
+    const time = f.time || new Date().toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+    const filename = f.name || f.filename || 'unknown';
+
+    // 构建详情 HTML
+    let detailHtml = '';
+    let expandBtn = '';
+    if (isSuccess) {
+      const parts = [];
+      if (f.output_path) parts.push(`<div class="file-detail-row"><span class="file-detail-label">输出文件</span><span class="file-detail-value path">${escapeHtml(f.output_path)}</span></div>`);
+      if (f.archive_path) parts.push(`<div class="file-detail-row"><span class="file-detail-label">源文件归档</span><span class="file-detail-value path">${escapeHtml(f.archive_path)}</span></div>`);
+      if (parts.length > 0) {
+        detailHtml = `<div class="file-detail" id="detail-${Date.now()}-${Math.random().toString(36).slice(2)}">${parts.join('')}</div>`;
+        expandBtn = `<button class="file-expand-btn" onclick="toggleDetail(this)">详情 ▾</button>`;
+      }
+    } else {
+      const errorText = f.error || '转换失败，详见日志';
+      detailHtml = `<div class="file-detail"><div class="file-detail-row"><span class="file-detail-label">错误原因</span><span class="file-detail-value error">${escapeHtml(errorText)}</span></div></div>`;
+      expandBtn = `<button class="file-expand-btn" onclick="toggleDetail(this)">详情 ▾</button>`;
+    }
+
+    div.innerHTML = `
+      <div class="file-item-main">
+        <div class="file-icon ${f.status}">${icon}</div>
+        <div class="file-name" title="${escapeHtml(filename)}">${escapeHtml(filename)}</div>
+        <div class="file-status ${f.status}">${statusText}</div>
+        ${expandBtn}
+        <div class="file-time">${time}</div>
+      </div>
+      ${detailHtml}
+    `;
+    body.insertBefore(div, body.firstChild);
+  }
+
+  function toggleDetail(btn) {
+    const item = btn.closest('.file-item');
+    const detail = item.querySelector('.file-detail');
+    if (!detail) return;
+    const isVisible = detail.classList.contains('visible');
+    detail.classList.toggle('visible');
+    btn.textContent = isVisible ? '详情 ▾' : '收起 ▴';
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  async function updateStats() {
+    try {
+      const res = await fetch('/api/status');
+      const st = await res.json();
+      document.getElementById('statOk').textContent = st.converted_ok;
+      document.getElementById('statFail').textContent = st.converted_fail;
+    } catch(e) {}
+  }
+
+  function updateButtons(running) {
+    document.getElementById('startBtn').disabled = running;
+    document.getElementById('stopBtn').disabled = !running;
+    document.getElementById('engineSelect').disabled = running;
+    document.getElementById('watchDir').disabled = running;
+    document.getElementById('browseBtn').disabled = running;
+  }
+
+  // ─── 操作 ───
+  function onEngineChanged() {
+    const name = document.getElementById('engineSelect').value;
+    const badge = document.getElementById('engineBadge');
+    const types = document.getElementById('fileTypes');
+
+    if (!name) {
+      badge.style.display = 'none';
+      types.innerHTML = '<span style="color: var(--text2); font-size: 12px;">请先选择引擎</span>';
+      updateStartButton();
+      return;
+    }
+
+    const engine = engines.find(e => e.name === name);
+    if (engine) {
+      badge.style.display = 'inline';
+      badge.textContent = engine.available ? '✔ 已安装' : '✘ 未安装';
+      badge.className = 'engine-badge ' + (engine.available ? 'ok' : 'fail');
+
+      types.innerHTML = '';
+      engine.extensions.forEach(ext => {
+        const tag = document.createElement('span');
+        tag.className = 'file-type-tag';
+        tag.textContent = ext;
+        types.appendChild(tag);
+      });
+    }
+    updateStartButton();
+  }
+
+  function updateStartButton() {
+    const name = document.getElementById('engineSelect').value;
+    const dir = document.getElementById('watchDir').value;
+    document.getElementById('startBtn').disabled = !name || !dir || isRunning;
+  }
+
+  document.getElementById('watchDir').addEventListener('input', updateStartButton);
+
+  async function browseFolder() {
+    if (window.pywebview) {
+      try {
+        const path = await window.pywebview.api.browse_folder();
+        if (path) {
+          document.getElementById('watchDir').value = path;
+          updateStartButton();
+        }
+      } catch(e) {
+        console.error('browse error:', e);
+      }
+    } else {
+      document.getElementById('watchDir').value = prompt('请输入监听目录路径:') || '';
+      updateStartButton();
+    }
+  }
+
+  async function startService() {
+    const engine = document.getElementById('engineSelect').value;
+    const watch_dir = document.getElementById('watchDir').value;
+
+    if (!engine || !watch_dir) return;
+
+    updateStatusText('启动中...');
+    document.getElementById('statusDot').className = 'status-dot loading';
+    updateButtons(true);
+
+    // 重置 UI（后端也会发 reset 事件，这里先清空）
+    resetUI();
+
+    const res = await fetch('/api/config', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({engine, watch_dir}),
+    });
+    const result = await res.json();
+    if (result.error) {
+      alert(result.error);
+      updateStatusText('就绪');
+      updateButtons(false);
+    }
+  }
+
+  async function stopService() {
+    await fetch('/api/stop', {method: 'POST'});
+    updateButtons(false);
+  }
+
+  // ─── 启动 ───
+  window.addEventListener('load', init);
+</script>
+</body>
+</html>

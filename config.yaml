@@ -1,0 +1,36 @@
+engine: markitdown
+watch_dir: C:\Users\19150\Desktop\test
+archive_dir: archive
+file_types:
+- .pdf
+- .docx
+- .pptx
+- .html
+- .htm
+- .xlsx
+- .xls
+- .csv
+- .json
+- .xml
+- .zip
+- .txt
+- .md
+- .rtf
+- .wav
+- .mp3
+- .png
+- .jpg
+- .jpeg
+- .tiff
+- .bmp
+- .epub
+max_workers: 1
+stability_check:
+  interval_seconds: 2
+  max_wait_seconds: 30
+logging:
+  level: INFO
+  file: logs/converter.log
+  max_bytes: 10485760
+  backup_count: 7
+first_run_marker: .first_run_complete
