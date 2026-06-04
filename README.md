@@ -142,8 +142,6 @@ file-converter/
 ├── templates/
 │   └── index.html              # Web 管理界面（单页，SSE 实时更新状态）
 │
-├── static/                     # 静态资源（预留）
-│
 ├── requirements/               # 分层依赖（版本全部锁定）
 │   ├── base.txt                # 必需：flask, pyyaml, watchdog
 │   ├── engine-docling.txt      # Docling 引擎
