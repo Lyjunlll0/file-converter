@@ -1,9 +1,9 @@
-engine: marker
-watch_dir: D:\NUAA
+engine: docling
+watch_dir: ""
 archive_dir: archive
 file_types:
 - .pdf
-max_workers: 1
+max_workers: 3
 stability_check:
   interval_seconds: 2
   max_wait_seconds: 30
