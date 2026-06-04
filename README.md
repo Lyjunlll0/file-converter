@@ -34,15 +34,22 @@
 git clone git@gitee.com:Mi1keveryday/file-converter.git
 cd file-converter
 
-# 创建虚拟环境（推荐）
-python -m venv venv
+# 创建虚拟环境
+python -m venv file-converter
 # Windows:
 venv\Scripts\activate
 # Linux/macOS:
 source venv/bin/activate
 
-# 安装全部依赖（CPU 版 PyTorch + 全部引擎）
-pip install -r requirements.txt
+# 安装全部依赖
+pip install -r requirements/base.txt
+# CPU版：pip install -r requirements/server-cpu.txt
+# GPU版
+pip install -r requirements/server-gpu.txt
+pip install -r requirements/engine-docling.txt
+pip install -r requirements/engine-marker.txt
+pip install -r requirements/engine-markitdown.txt
+pip install -r requirements/gui.txt
 
 # 启动 GUI 模式
 python main.py
@@ -51,11 +58,11 @@ python main.py
 ### 方式二：Docker 部署（推荐用于服务器）
 
 ```bash
-# CPU 版
-docker compose up -d
-
 # GPU 版（需 NVIDIA GPU + nvidia-docker）
 docker compose -f docker-compose.gpu.yml up -d
+
+# CPU 版
+docker compose up -d
 ```
 
 启动后访问 `http://localhost:9235` 打开 Web 管理界面。
@@ -100,24 +107,6 @@ max_workers: 3            # 并行转换线程数
 
 环境变量优先级高于 config.yaml。
 
-## 选择性安装引擎
-
-如果只需特定引擎，可以只安装对应依赖：
-
-```bash
-# 基础依赖（必需）
-pip install -r requirements/base.txt
-
-# 按需安装引擎
-pip install -r requirements/engine-markitdown.txt   # 最轻量，不需要 PyTorch
-
-# Docling / Marker 需要 PyTorch
-pip install -r requirements/server-cpu.txt           # CPU 版
-pip install -r requirements/engine-docling.txt        # Docling 引擎
-
-# 桌面 GUI（仅 Windows/macOS）
-pip install -r requirements/gui.txt
-```
 
 ## 项目结构
 
