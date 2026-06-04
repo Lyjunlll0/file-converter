@@ -31,7 +31,7 @@
 
 ```bash
 # 克隆项目
-git clone https://gitee.com/your-repo/file-converter.git
+git clone git@gitee.com:Mi1keveryday/file-converter.git
 cd file-converter
 
 # 创建虚拟环境（推荐）
@@ -123,30 +123,48 @@ pip install -r requirements/gui.txt
 
 ```
 file-converter/
-├── main.py                 # 主入口
-├── config.py               # 配置加载（支持环境变量）
-├── web_server.py           # Flask Web 后端
-├── web_gui.py              # pywebview 桌面窗口
-├── watcher.py              # 文件目录监听
-├── archiver.py             # 源文件归档
-├── logger_setup.py         # 日志配置
-├── converter/
-│   ├── dispatcher.py       # 转换任务调度
-│   ├── processor_factory.py # 引擎工厂
-│   ├── docling_processor.py
-│   ├── marker_processor.py
-│   └── markitdown_processor.py
+├── main.py                     # 主入口（三种模式：GUI / --server / --cli）
+├── config.py                   # 配置加载（读 config.yaml + 环境变量覆盖）
+├── config.yaml                 # 用户配置文件（引擎、监听目录、线程数）
+├── web_server.py               # Flask Web 后端：REST API + SSE 推送
+├── web_gui.py                  # pywebview 桌面窗口（Windows/macOS GUI 壳）
+├── watcher.py                  # 文件目录监听（watchdog），检测新增/修改文件
+├── archiver.py                 # 源文件归档（转换完成后移至 archive/ 子目录）
+├── logger_setup.py             # 日志初始化（RotatingFileHandler）
+│
+├── converter/                  # 转换引擎层
+│   ├── processor_factory.py    # 引擎工厂：动态 import、注册、预热函数分发
+│   ├── dispatcher.py           # 任务调度：线程池 + 队列，并行执行转换
+│   ├── docling_processor.py    # Docling 引擎适配器（PDF/Word/PPT/图片OCR）
+│   ├── marker_processor.py     # Marker 引擎适配器（PDF 专用，质量最高）
+│   └── markitdown_processor.py # MarkItDown 引擎适配器（最轻量，格式最多）
+│
 ├── templates/
-│   └── index.html          # Web 管理界面
-├── static/                 # 静态资源
-├── scripts/
-│   ├── run.bat             # Windows 双击启动 GUI
-│   └── run_cli.bat         # Windows 双击启动 CLI
-├── requirements/           # 分层依赖
-├── Dockerfile              # Docker 镜像（CPU）
-├── Dockerfile.gpu          # Docker 镜像（GPU）
-├── docker-compose.yml      # Docker Compose（CPU）
-└── docker-compose.gpu.yml  # Docker Compose（GPU）
+│   └── index.html              # Web 管理界面（单页，SSE 实时更新状态）
+│
+├── static/                     # 静态资源（预留）
+│
+├── requirements/               # 分层依赖（版本全部锁定）
+│   ├── base.txt                # 必需：flask, pyyaml, watchdog
+│   ├── engine-docling.txt      # Docling 引擎
+│   ├── engine-marker.txt       # Marker 引擎
+│   ├── engine-markitdown.txt   # MarkItDown 引擎（不需要 PyTorch）
+│   ├── server-cpu.txt          # CPU 版 PyTorch（默认）
+│   ├── server-gpu.txt          # GPU 版 PyTorch（替换用）
+│   ├── gui.txt                 # pywebview 桌面窗口
+│   └── dev.txt                 # 开发工具
+│
+├── .gitignore                  # Git 忽略规则
+├── .dockerignore               # Docker 构建排除
+├── requirements.txt            # 一键安装（引用 requirements/ 全部子文件）
+├── Dockerfile                  # CPU 版 Docker 镜像
+├── Dockerfile.gpu              # GPU 版 Docker 镜像
+├── docker-compose.yml          # CPU 版编排
+├── docker-compose.gpu.yml      # GPU 版编排
+│
+└── .gitee/                     # Gitee 平台配置
+    ├── ISSUE_TEMPLATE.zh-CN.md       # Issue 模板
+    └── PULL_REQUEST_TEMPLATE.zh-CN.md # PR 模板
 ```
 
 ## 许可证
