@@ -43,6 +43,9 @@ Desktop.ini
 # Docker
 data/
 
+# Scripts (local convenience only)
+scripts/
+
 # Temp
 *.tmp
 *.bak
