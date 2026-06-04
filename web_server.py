@@ -476,3 +476,55 @@ def _scan_existing(watch_dir: str, dispatcher, cfg: AppConfig, state: AppState):
 
     # 等待所有任务完成（不仅是出队）
     _time.sleep(3)
+
+
+def run_server():
+    """服务器模式入口：Flask 直接监听 HTTP 端口（不通过 pywebview）。
+
+    适合 Linux 服务器 / Docker 部署。
+    通过环境变量 PORT 指定端口（默认 9235）。
+    """
+    import signal
+    import threading
+
+    from config import load_config
+    from logger_setup import setup_logging, get_logger
+
+    port = int(os.environ.get("PORT", 9235))
+    cfg = load_config()
+
+    # 初始化日志
+    setup_logging(cfg.logging)
+    srv_logger = get_logger("server")
+
+    srv_logger.info("=" * 50)
+    srv_logger.info("File Converter 启动 (Server 模式)")
+    srv_logger.info("监听端口: %d | 引擎: %s", port, cfg.engine)
+
+    app, state = create_app()
+
+    # 如果配置了 watch_dir，自动启动转换服务
+    if cfg.watch_dir and os.path.isdir(cfg.watch_dir):
+        state.engine = cfg.engine
+        state.watch_dir = cfg.watch_dir
+        t = threading.Thread(target=_run_service, args=(cfg, state), daemon=True)
+        t.start()
+        srv_logger.info("转换服务自动启动: %s -> %s", cfg.engine, cfg.watch_dir)
+    else:
+        srv_logger.info("未配置 watch_dir，仅启动 Web 管理界面")
+        srv_logger.info("请通过 http://localhost:%d 配置监听目录", port)
+
+    # 处理退出信号
+    shutdown = threading.Event()
+
+    def signal_handler(sig, frame):
+        srv_logger.info("收到退出信号 (%s)，正在关闭...", sig)
+        shutdown.set()
+
+    signal.signal(signal.SIGINT, signal_handler)
+    signal.signal(signal.SIGTERM, signal_handler)
+
+    srv_logger.info("Web 服务已启动: http://0.0.0.0:%d", port)
+    print(f"File Converter Server: http://0.0.0.0:{port}")
+
+    app.run(host="0.0.0.0", port=port, debug=False, threaded=True)

@@ -1,0 +1,23 @@
+services:
+  file-converter:
+    build:
+      context: .
+      dockerfile: Dockerfile.gpu
+    container_name: file-converter-gpu
+    ports:
+      - "9235:9235"
+    volumes:
+      - ./data:/app/watch_dir
+    environment:
+      - ENGINE=marker
+      - WATCH_DIR=/app/watch_dir
+      - MAX_WORKERS=2
+      - PORT=9235
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped

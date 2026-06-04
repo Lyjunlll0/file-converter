@@ -1,0 +1,10 @@
+# CPU 版 PyTorch（默认，适用于无 NVIDIA GPU 的环境）
+# Docker / Linux 服务器通用
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.12.0
+torchvision==0.27.0
+transformers==4.57.6
+onnxruntime==1.20.1
+accelerate==1.13.0
+tokenizers==0.22.2
+safetensors==0.7.0

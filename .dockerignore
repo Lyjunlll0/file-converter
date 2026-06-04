@@ -1,0 +1,17 @@
+.git
+.idea
+.vscode
+__pycache__
+*.pyc
+logs/
+data/
+*.md
+!README.md
+scripts/
+.gitee/
+.first_run_complete_*
+.dockerignore
+docker-compose*.yml
+Dockerfile*
+requirements/server-gpu.txt
+requirements/dev.txt

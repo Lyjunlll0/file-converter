@@ -1,0 +1,14 @@
+services:
+  file-converter:
+    build: .
+    container_name: file-converter
+    ports:
+      - "9235:9235"
+    volumes:
+      - ./data:/app/watch_dir
+    environment:
+      - ENGINE=docling
+      - WATCH_DIR=/app/watch_dir
+      - MAX_WORKERS=2
+      - PORT=9235
+    restart: unless-stopped

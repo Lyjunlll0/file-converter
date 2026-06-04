@@ -1,13 +1,15 @@
 """
 File Converter — 主入口。
 
-支持两种运行模式：
+支持三种运行模式：
 1. Web GUI 模式（默认）: pywebview 桌面窗口 + Flask 后端
-2. 命令行模式: 使用 config.yaml 中的配置直接启动后台服务
+2. 服务器模式: Flask 直接监听 HTTP 端口（适合 Linux 服务器 / Docker）
+3. 命令行模式: 使用 config.yaml 中的配置直接启动后台监听服务
 
 用法:
     python main.py           # Web GUI 模式（默认）
-    python main.py --cli     # 命令行模式（后台服务）
+    python main.py --server  # 服务器模式（Flask 监听 0.0.0.0:9235）
+    python main.py --cli     # 命令行模式（后台监听服务）
 """
 
 import argparse
@@ -18,15 +20,27 @@ import sys
 def main():
     parser = argparse.ArgumentParser(description="文件格式自动转换工具")
     parser.add_argument(
+        "--server", action="store_true",
+        help="以服务器模式运行（Flask 直接监听 HTTP 端口，适合 Linux/Docker）",
+    )
+    parser.add_argument(
         "--cli", action="store_true",
-        help="以命令行模式运行（无 GUI，使用 config.yaml 配置）",
+        help="以命令行模式运行（无 GUI，使用 config.yaml 配置直接启动监听）",
     )
     args = parser.parse_args()
 
-    if args.cli:
+    if args.server:
+        _run_server()
+    elif args.cli:
         _run_cli()
     else:
         _run_web_gui()
+
+
+def _run_server():
+    """服务器模式入口（Flask 直接监听 HTTP，适合 Linux 服务器 / Docker）。"""
+    from web_server import run_server
+    run_server()
 
 
 def _run_web_gui():

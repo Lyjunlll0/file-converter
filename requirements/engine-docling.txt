@@ -1,0 +1,4 @@
+# Docling 引擎依赖
+# 安装前需先安装对应的 torch 版本（server-cpu.txt 或 server-gpu.txt）
+docling==2.94.0
+Pillow==10.4.0

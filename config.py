@@ -82,7 +82,7 @@ def load_config(path: str = None) -> AppConfig:
     sc = raw.get("stability_check", {})
     lg = raw.get("logging", {})
 
-    engine = raw.get("engine", "docling")
+    engine = os.environ.get("ENGINE", raw.get("engine", "docling"))
     # file_types: 如果 yaml 中没有指定，则根据 engine 自动推导
     raw_file_types = raw.get("file_types", None)
     if raw_file_types is None:
@@ -90,12 +90,16 @@ def load_config(path: str = None) -> AppConfig:
     else:
         file_types = raw_file_types
 
+    # 环境变量覆盖（Docker / 部署友好）
+    watch_dir_env = os.environ.get("WATCH_DIR", "")
+    max_workers_env = os.environ.get("MAX_WORKERS", "")
+
     return AppConfig(
         engine=engine,
-        watch_dir=raw.get("watch_dir", ""),
+        watch_dir=watch_dir_env if watch_dir_env else raw.get("watch_dir", ""),
         archive_dir=raw.get("archive_dir", "archive"),
         file_types=file_types,
-        max_workers=raw.get("max_workers", 3),
+        max_workers=int(max_workers_env) if max_workers_env else raw.get("max_workers", 3),
         stability_check=StabilityCheckConfig(
             interval_seconds=sc.get("interval_seconds", 2),
             max_wait_seconds=sc.get("max_wait_seconds", 30),

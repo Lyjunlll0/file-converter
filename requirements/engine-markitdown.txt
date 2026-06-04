@@ -1,0 +1,2 @@
+# MarkItDown 引擎依赖（轻量级，不需要 torch）
+markitdown==0.1.5
