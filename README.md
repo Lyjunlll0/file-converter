@@ -4,7 +4,7 @@
 
 ## 功能
 
-- **多引擎支持**：Docling / Marker / MarkItDown 三种引擎，各有擅长
+- **多引擎支持**：Docling / Marker / MarkItDown 三种引擎，各有所长
 - **实时监听**：监控指定目录，新文件自动触发转换
 - **Web 管理界面**：浏览器操作，实时查看转换状态
 - **批量处理**：首次运行自动扫描存量文件
@@ -15,7 +15,7 @@
 
 | 特性 | Docling | Marker | MarkItDown |
 |------|---------|--------|------------|
-| PDF | ✅ | ✅ (最佳) | ✅ |
+| PDF | ✅ | ✅ | ✅ |
 | Word (.docx) | ✅ | - | ✅ |
 | PPT (.pptx) | ✅ | - | ✅ |
 | 图片 (OCR) | ✅ | - | ✅ |
@@ -23,7 +23,7 @@
 | HTML | ✅ | - | ✅ |
 | 需要 GPU | 推荐 | 推荐 | 不需要 |
 | 需要 PyTorch | ✅ | ✅ | - |
-| 质量 | 高 | 最高 (PDF) | 中 |
+| 质量 | 高 | 最高 | 中 |
 
 ## 快速开始
 
@@ -124,26 +124,25 @@ file-converter/
 ├── converter/                  # 转换引擎层
 │   ├── processor_factory.py    # 引擎工厂：动态 import、注册、预热函数分发
 │   ├── dispatcher.py           # 任务调度：线程池 + 队列，并行执行转换
-│   ├── docling_processor.py    # Docling 引擎适配器（PDF/Word/PPT/图片OCR）
-│   ├── marker_processor.py     # Marker 引擎适配器（PDF 专用，质量最高）
-│   └── markitdown_processor.py # MarkItDown 引擎适配器（最轻量，格式最多）
+│   ├── docling_processor.py    # Docling 引擎适配器
+│   ├── marker_processor.py     # Marker 引擎适配器
+│   └── markitdown_processor.py # MarkItDown 引擎适配器
 │
 ├── templates/
 │   └── index.html              # Web 管理界面（单页，SSE 实时更新状态）
 │
-├── requirements/               # 分层依赖（版本全部锁定）
+├── requirements/               
 │   ├── base.txt                # 必需：flask, pyyaml, watchdog
 │   ├── engine-docling.txt      # Docling 引擎
 │   ├── engine-marker.txt       # Marker 引擎
-│   ├── engine-markitdown.txt   # MarkItDown 引擎（不需要 PyTorch）
-│   ├── server-cpu.txt          # CPU 版 PyTorch（默认）
-│   ├── server-gpu.txt          # GPU 版 PyTorch（替换用）
+│   ├── engine-markitdown.txt   # MarkItDown 引擎
+│   ├── server-cpu.txt          # CPU 版 PyTorch
+│   ├── server-gpu.txt          # GPU 版 PyTorch
 │   ├── gui.txt                 # pywebview 桌面窗口
 │   └── dev.txt                 # 开发工具
 │
 ├── .gitignore                  # Git 忽略规则
 ├── .dockerignore               # Docker 构建排除
-├── requirements.txt            # 一键安装（引用 requirements/ 全部子文件）
 ├── Dockerfile                  # CPU 版 Docker 镜像
 ├── Dockerfile.gpu              # GPU 版 Docker 镜像
 ├── docker-compose.yml          # CPU 版编排
